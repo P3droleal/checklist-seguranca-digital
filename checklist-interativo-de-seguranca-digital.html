@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Checklist interativo de segurança digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef2f5;
+        --ink: #12212b;
+        --ink-soft: #47606e;
+        --line: #d7e0e6;
+        --accent: #0e7a5f;
+        --accent-strong: #0a5f4a;
+        --accent-soft: #e2f3ec;
+        --warn: #b45309;
+        --warn-soft: #fdf0dd;
+        --danger: #b3352c;
+        --danger-soft: #fbe9e7;
+        --gold: #8a6d1f;
+        --gold-soft: #f7efdb;
+        --ring-track: #dde6eb;
+        --shadow: 0 1px 2px rgba(18, 33, 43, .06), 0 8px 24px rgba(18, 33, 43, .06);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b141a;
+          --surface: #122029;
+          --surface-2: #182a35;
+          --ink: #e8f1f5;
+          --ink-soft: #9db4c0;
+          --line: #243a47;
+          --accent: #2fbf9b;
+          --accent-strong: #54d3ae;
+          --accent-soft: #12352b;
+          --warn: #e8a34c;
+          --warn-soft: #3a2a12;
+          --danger: #ef7d72;
+          --danger-soft: #3d1d1a;
+          --gold: #d9b95c;
+          --gold-soft: #37300f;
+          --ring-track: #243a47;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3 { font-family: "Archivo", "Segoe UI", system-ui, sans-serif; line-height: 1.15; margin: 0; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+
+      /* ---------- Intro ---------- */
+      .intro { padding: 40px 0 8px; max-width: 760px; }
+      .brand-line {
+        display: flex; align-items: center; gap: 10px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .82rem; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--accent-strong); font-weight: 600; margin-bottom: 16px;
+      }
+      .brand-line svg { flex: none; }
+      .intro h1 { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.01em; }
+      .intro p.lead { font-size: 1.08rem; color: var(--ink-soft); margin: 16px 0 0; }
+      .howto {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        margin: 26px 0 6px;
+      }
+      .howto div {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; box-shadow: var(--shadow);
+      }
+      .howto .n {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600;
+        color: var(--accent-strong); font-size: .85rem; display: block; margin-bottom: 4px;
+      }
+      .howto p { margin: 0; font-size: .92rem; color: var(--ink-soft); }
+      .howto strong { color: var(--ink); }
+
+      /* ---------- Layout ---------- */
+      .layout {
+        display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px; align-items: start; margin-top: 28px;
+      }
+
+      /* ---------- Score panel ---------- */
+      .panel {
+        position: sticky; top: 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 22px;
+      }
+      .score-top { display: flex; align-items: center; gap: 18px; }
+      .ring-wrap { position: relative; width: 112px; height: 112px; flex: none; }
+      .ring-wrap svg { transform: rotate(-90deg); display: block; }
+      .ring-bg { stroke: var(--ring-track); }
+      .ring-fg { stroke: var(--accent); transition: stroke-dashoffset .45s ease, stroke .3s ease; }
+      .ring-center {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+      }
+      .ring-center .pct { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.55rem; font-weight: 600; line-height: 1; }
+      .ring-center .of { font-size: .72rem; color: var(--ink-soft); margin-top: 3px; }
+      .level-name { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.12rem; }
+      .level-desc { color: var(--ink-soft); font-size: .9rem; margin-top: 4px; }
+      .bar { height: 8px; border-radius: 99px; background: var(--ring-track); margin: 18px 0 6px; overflow: hidden; }
+      .bar > div { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .45s ease; }
+      .bar-caption { font-size: .82rem; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; }
+      .next-step {
+        margin-top: 18px; background: var(--accent-soft); border-radius: 12px; padding: 14px 16px;
+      }
+      .next-step .tag {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem; font-weight: 600;
+        letter-spacing: .07em; text-transform: uppercase; color: var(--accent-strong); display: block; margin-bottom: 4px;
+      }
+      .next-step p { margin: 0; font-size: .95rem; }
+      .next-step a { color: var(--accent-strong); font-weight: 600; }
+      .panel h3 { font-size: 1rem; margin: 22px 0 10px; }
+      .missing-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .missing-list li { font-size: .9rem; }
+      .missing-list a {
+        display: flex; gap: 8px; align-items: baseline; color: var(--ink); text-decoration: none;
+        background: var(--surface-2); border-radius: 10px; padding: 9px 12px; min-height: 40px;
+      }
+      .missing-list a:hover { outline: 2px solid var(--accent); }
+      .missing-list .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; position: relative; top: -1px; }
+      .dot-essencial { background: var(--danger); }
+      .dot-recomendado { background: var(--warn); }
+      .dot-avancado { background: var(--gold); }
+      .all-done {
+        background: var(--accent-soft); color: var(--accent-strong); border-radius: 10px;
+        padding: 12px 14px; font-size: .92rem; font-weight: 600;
+      }
+      .panel-actions { display: grid; gap: 10px; margin-top: 22px; }
+      .btn {
+        appearance: none; border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 12px; padding: 12px 16px; min-height: 48px;
+        font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #06231b; } }
+      .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+      .copy-feedback { font-size: .85rem; color: var(--accent-strong); min-height: 1.2em; text-align: center; margin: 0; }
+
+      /* ---------- Filters ---------- */
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+      .filters button {
+        appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        border-radius: 99px; padding: 9px 16px; min-height: 40px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+      }
+      .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .filters button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+      /* ---------- Categories & items ---------- */
+      .cat { margin-bottom: 34px; }
+      .cat-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+      .cat-head h2 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .cat-head h2 svg { color: var(--accent-strong); flex: none; }
+      .cat-count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .82rem; color: var(--ink-soft); }
+      .cat-desc { color: var(--ink-soft); margin: 0 0 14px; max-width: 640px; font-size: .95rem; }
+
+      .item {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden;
+        transition: border-color .25s ease, opacity .25s ease;
+      }
+      .item.done { border-color: var(--accent); }
+      .item.done .item-title { color: var(--ink-soft); }
+      .item-main { display: flex; gap: 14px; padding: 16px 18px; align-items: flex-start; }
+      .check-label { display: flex; padding: 6px; margin: -6px 0 0 -6px; cursor: pointer; flex: none; min-width: 40px; min-height: 40px; align-items: flex-start; justify-content: center; }
+      .check-label input {
+        appearance: none; width: 26px; height: 26px; margin: 0; flex: none; cursor: pointer;
+        border: 2px solid var(--ink-soft); border-radius: 8px; background: var(--surface);
+        display: grid; place-content: center; transition: background .2s ease, border-color .2s ease;
+      }
+      .check-label input::before {
+        content: ""; width: 14px; height: 14px; transform: scale(0);
+        background: #fff; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transition: transform .15s ease;
+      }
+      @media (prefers-color-scheme: dark) { .check-label input::before { background: #06231b; } }
+      .check-label input:checked { background: var(--accent); border-color: var(--accent); }
+      .check-label input:checked::before { transform: scale(1); }
+      .check-label input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .item-body { flex: 1; min-width: 0; }
+      .item-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .item-title { font-weight: 700; font-size: 1.02rem; font-family: "Archivo", sans-serif; }
+      .prio {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 600;
+        letter-spacing: .06em; text-transform: uppercase; border-radius: 99px; padding: 3px 9px; white-space: nowrap;
+      }
+      .prio-essencial { background: var(--danger-soft); color: var(--danger); }
+      .prio-recomendado { background: var(--warn-soft); color: var(--warn); }
+      .prio-avancado { background: var(--gold-soft); color: var(--gold); }
+      .done-badge {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .68rem; font-weight: 600;
+        letter-spacing: .06em; text-transform: uppercase; border-radius: 99px; padding: 3px 9px;
+        background: var(--accent-soft); color: var(--accent-strong); display: none;
+      }
+      .item.done .done-badge { display: inline-block; }
+      .item-why { color: var(--ink-soft); font-size: .94rem; margin: 6px 0 0; }
+      details.how { margin-top: 10px; }
+      details.how summary {
+        cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent-strong);
+        padding: 8px 0; min-height: 36px; list-style: none; display: inline-flex; align-items: center; gap: 6px;
+      }
+      details.how summary::-webkit-details-marker { display: none; }
+      details.how summary::after { content: "▾"; font-size: .8rem; transition: transform .2s ease; }
+      details.how[open ] summary::after { transform: rotate(180deg); }
+      details.how ol, details.how ul { margin: 4px 0 6px; padding-left: 22px; color: var(--ink-soft); font-size: .92rem; }
+      details.how li { margin-bottom: 5px; }
+      details.how strong { color: var(--ink); }
+      .hidden-by-filter { display: none; }
+      .cat-empty { color: var(--ink-soft); font-size: .92rem; font-style: italic; display: none; margin: 4px 0 0; }
+      .cat.all-hidden .cat-empty { display: block; }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px;
+        color: var(--ink-soft); font-size: .92rem;
+        display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between;
+      }
+      footer strong { color: var(--ink); }
+      footer p { margin: 0; max-width: 560px; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 900px) {
+        .layout { grid-template-columns: 1fr; }
+        .panel { position: static; order: -1; }
+        .howto { grid-template-columns: 1fr; }
+        .intro { padding-top: 28px; }
+      }
+      @media print {
+        .filters, .panel-actions, details.how summary { display: none !important; }
+        .panel { position: static; }
+        body { background: #fff; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="intro">
+        <p class="brand-line">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          Nexus Cybersecurity · por Pedro Leal
+        </p>
+        <h1>Checklist de segurança digital</h1>
+        <p class="lead">Um roteiro prático para pequenas empresas, autônomos e equipes enxutas protegerem contas, arquivos e dinheiro. Marque o que você já faz, veja sua pontuação subir e descubra exatamente o que ainda falta — com a explicação do porquê e o passo a passo de como resolver cada item.</p>
+        <div class="howto">
+          <div><span class="n">Passo 1</span><p><strong>Marque com honestidade.</strong> Só marque um item se ele estiver realmente feito — não “quase feito”.</p></div>
+          <div><span class="n">Passo 2</span><p><strong>Acompanhe a pontuação.</strong> Cada item vale o mesmo peso. O painel mostra seu nível e o que falta.</p></div>
+          <div><span class="n">Passo 3</span><p><strong>Resolva na ordem.</strong> Comece pelos itens marcados como <strong>Essencial</strong> e baixe o resumo no final.</p></div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <main id="checklist-main">
+
+          <div class="filters" role="group" aria-label="Filtrar itens do checklist">
+            <button type="button" data-filter="all" aria-pressed="true">Todos os itens</button>
+            <button type="button" data-filter="missing" aria-pressed="false">Só o que falta</button>
+            <button type="button" data-filter="done" aria-pressed="false">Só concluídos</button>
+          </div>
+
+          <!-- ============ CATEGORIA 1 ============ -->
+          <section class="cat" data-cat>
+            <div class="cat-head">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3"/><path d="M16 7l3 3"/><path d="M13.5 9.5l2.5 2.5"/></svg>
+                Senhas e acessos
+              </h2>
+              <span class="cat-count" data-cat-count></span>
+            </div>
+            <p class="cat-desc">A maioria das invasões em pequenas empresas começa por uma senha fraca, repetida ou por um acesso que ninguém lembrou de desligar. Esta é a base de tudo.</p>
+
+            <article class="item" data-item data-prio="essencial" id="item-senhas-fortes">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: senhas fortes e diferentes em cada conta" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Senhas fortes e diferentes em cada conta</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Se uma senha vaza em um site qualquer e você usa a mesma em tudo, o invasor testa essa senha no seu e-mail, banco e redes sociais em minutos — é o ataque chamado de “credential stuffing”. Senha boa tem 12+ caracteres, mistura letras, números e símbolos, e nunca é repetida.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Liste as contas críticas: e-mail principal, banco, redes sociais da empresa, sistemas de gestão e nuvem.</li>
+                      <li>Troque a senha de cada uma por uma <strong>frase-senha</strong> única, por exemplo três palavras + números + símbolo.</li>
+                      <li>Nunca use nome da empresa, datas de aniversário ou sequências como 123456.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-gerenciador">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: uso de gerenciador de senhas" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Gerenciador de senhas em uso</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Ninguém memoriza 30 senhas únicas — sem ajuda, a pessoa volta a repetir. O gerenciador guarda tudo criptografado, gera senhas fortes e preenche sozinho. Você só precisa decorar uma senha-mestra bem forte.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Escolha um gerenciador conhecido (existem opções gratuitas e pagas, para celular e computador).</li>
+                      <li>Crie uma senha-mestra longa e ative a verificação em duas etapas nele.</li>
+                      <li>Cadastre as contas aos poucos e deixe o gerenciador <strong>gerar</strong> as senhas novas.</li>
+                      <li>Na empresa, use o compartilhamento seguro do gerenciador em vez de mandar senha por WhatsApp ou planilha.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="essencial" id="item-2fa">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: autenticação em duas etapas ativada" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Autenticação em duas etapas (2FA) ativada</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Com o 2FA, mesmo que alguém descubra sua senha, não entra: falta o segundo código, que só você tem no celular. É a proteção com melhor custo-benefício que existe — gratuita e leva minutos para ativar.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Ative primeiro no <strong>e-mail principal</strong> — ele é a chave que redefine todas as outras senhas.</li>
+                      <li>Depois ative em banco, redes sociais, WhatsApp e sistemas da empresa.</li>
+                      <li>Prefira aplicativo autenticador ou chave física; SMS é melhor que nada, mas pode ser burlado com clonagem de chip.</li>
+                      <li>Guarde os códigos de recuperação em local seguro, fora do computador.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="essencial" id="item-ex-funcionarios">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: acessos de ex-funcionários removidos" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Acessos de ex-funcionários removidos</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Conta de quem já saiu da empresa é uma porta aberta que ninguém vigia: a pessoa ainda entra no e-mail, na nuvem e nas redes sociais — por descuido ou por mágoa. Revisar desligamentos evita vazamento de dados e até sabotagem.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Faça uma lista de todos que já saíram e confira cada sistema: e-mail, nuvem, redes sociais, sistemas internos, Wi-Fi.</li>
+                      <li>Desative ou exclua as contas e troque as <strong>senhas compartilhadas</strong> que a pessoa conhecia.</li>
+                      <li>Crie um procedimento: toda saída de funcionário dispara a remoção de acessos no mesmo dia.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-acesso-minimo">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: cada pessoa acessa só o necessário" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Cada pessoa acessa só o que precisa</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Se todo mundo é administrador de tudo, um único clique errado ou uma conta invadida compromete a empresa inteira. Com o acesso mínimo, o estrago de qualquer incidente fica limitado a uma área só.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Revise quem é administrador em cada sistema e reduza ao menor número possível.</li>
+                      <li>Crie contas individuais — nada de login compartilhado “geral” para a equipe toda.</li>
+                      <li>Repita essa revisão a cada troca de função ou saída de funcionário.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+            <p class="cat-empty">Nenhum item desta categoria aparece com o filtro atual.</p>
+          </section>
+
+          <!-- ============ CATEGORIA 2 ============ -->
+          <section class="cat" data-cat>
+            <div class="cat-head">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+                Backup e recuperação
+              </h2>
+              <span class="cat-count" data-cat-count></span>
+            </div>
+            <p class="cat-desc">Backup é o que separa um susto de um desastre. Vírus sequestrador (ransomware), HD queimado ou arquivo apagado sem querer: com backup testado, você restaura e continua trabalhando.</p>
+
+            <article class="item" data-item data-prio="essencial" id="item-backup-auto">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: backup automático dos arquivos importantes" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Backup automático dos arquivos importantes</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Backup manual depende de alguém lembrar — e justamente no dia da correria ele não é feito. O automático roda sozinho, todo dia, e cobre documentos, planilhas financeiras, cadastros de clientes e arquivos fiscais.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Identifique onde estão os arquivos que a empresa não pode perder.</li>
+                      <li>Ative a sincronização/backup automático de um serviço de nuvem confiável ou de um HD externo com agendamento.</li>
+                      <li>Confirme se o backup inclui também e-mails e sistemas que ficam só no computador de alguém.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="essencial" id="item-backup-testado">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: backup testado com restauração real" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Backup testado com restauração de verdade</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Backup que nunca foi testado é uma promessa, não uma garantia. É comum descobrir — na hora do desespero — que a cópia estava incompleta, corrompida ou parou de rodar meses atrás. Testar é restaurar um arquivo e abrir para conferir.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Escolha alguns arquivos importantes e restaure a partir do backup.</li>
+                      <li>Abra os arquivos restaurados e confirme que estão íntegros e recentes.</li>
+                      <li>Anote quanto tempo a restauração levou — esse é o seu tempo real de recuperação.</li>
+                      <li>Repita o teste de tempos em tempos, principalmente depois de trocar de sistema ou computador.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-backup-fora">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: cópia de segurança fora do local" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Uma cópia fora do escritório (regra 3-2-1)</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Se todas as cópias estão no mesmo lugar, um roubo, incêndio ou o próprio ransomware leva tudo de uma vez — o vírus criptografa também o HD externo que fica plugado. A regra 3-2-1 resolve: 3 cópias, em 2 lugares/mídias diferentes, 1 delas fora do local.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Mantenha os arquivos originais no computador/nuvem de trabalho.</li>
+                      <li>Tenha uma cópia em HD externo que fica <strong>desconectado</strong> após o backup.</li>
+                      <li>Tenha outra cópia em nuvem, que já cumpre o papel da cópia “fora do local”.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+            <p class="cat-empty">Nenhum item desta categoria aparece com o filtro atual.</p>
+          </section>
+
+          <!-- ============ CATEGORIA 3 ============ -->
+          <section class="cat" data-cat>
+            <div class="cat-head">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>
+                Computadores e sistemas
+              </h2>
+              <span class="cat-count" data-cat-count></span>
+            </div>
+            <p class="cat-desc">Equipamento desatualizado e sem proteção é o alvo favorito dos ataques automáticos, que varrem a internet procurando exatamente essas brechas conhecidas.</p>
+
+            <article class="item" data-item data-prio="essencial" id="item-antivirus">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: antivírus ativo e atualizado em todos os equipamentos" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Antivírus ativo e atualizado em todos os equipamentos</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">O antivírus (incluindo o que já vem no sistema) bloqueia programas maliciosos conhecidos, anexos perigosos e sites falsos. Mas ele só protege se estiver ativo e atualizado em <strong>todos</strong> os computadores e celulares de trabalho — basta um desprotegido.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Passe por cada computador e celular usado no trabalho e abra o antivírus.</li>
+                      <li>Confirme: proteção em tempo real ligada e última atualização recente.</li>
+                      <li>Faça uma verificação completa e resolva qualquer ameaça encontrada.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="essencial" id="item-atualizacoes">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: sistema e programas atualizados" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Sistema e programas sempre atualizados</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">A maior parte das atualizações corrige falhas de segurança já conhecidas — e os ataques exploram justamente quem adiou a atualização. Navegador e leitores de PDF desatualizados são portas de entrada clássicas.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Ative as <strong>atualizações automáticas</strong> do sistema operacional em todos os equipamentos.</li>
+                      <li>Atualize navegador, pacote de escritório e programas usados no dia a dia.</li>
+                      <li>Desinstale programas que ninguém usa mais — programa esquecido não recebe correção.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-bloqueio">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: bloqueio de tela e senha nos equipamentos" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Bloqueio de tela com senha em todos os equipamentos</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Um notebook perdido ou um celular esquecido no balcão entrega e-mails, conversas e acessos salvos a quem pegar. Senha de tela, bloqueio automático em poucos minutos e localização remota transformam um prejuízo grande em um susto pequeno.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Ative senha, PIN ou biometria em computadores e celulares de trabalho.</li>
+                      <li>Configure o bloqueio automático para no máximo 5 minutos sem uso.</li>
+                      <li>Ative a função de localizar/bloquear/apagar o aparelho remotamente.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="avancado" id="item-criptografia">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: criptografia de disco ativada" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Criptografia de disco ativada</span>
+                    <span class="prio prio-avancado">Avançado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">A senha de tela não protege se alguém retirar o disco do notebook roubado e ligar em outro computador. A criptografia embaralha os dados: sem a sua senha, o conteúdo vira lixo ilegível. Os sistemas atuais já trazem esse recurso embutido.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>No Windows, procure por “BitLocker”; no Mac, por “FileVault”; no celular, a criptografia costuma vir ligada de fábrica.</li>
+                      <li>Ative e guarde a chave de recuperação em local seguro, fora do próprio equipamento.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+            <p class="cat-empty">Nenhum item desta categoria aparece com o filtro atual.</p>
+          </section>
+
+          <!-- ============ CATEGORIA 4 ============ -->
+          <section class="cat" data-cat>
+            <div class="cat-head">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l8 6 8-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+                E-mail, mensagens e golpes
+              </h2>
+              <span class="cat-count" data-cat-count></span>
+            </div>
+            <p class="cat-desc">O golpe mais comum não invade o sistema — convence a pessoa. Boleto falso, “chefe” pedindo transferência urgente, link de entrega: tudo chega pela conversa, não pela técnica.</p>
+
+            <article class="item" data-item data-prio="essencial" id="item-phishing">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: equipe orientada sobre phishing e golpes" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Equipe orientada sobre phishing e golpes</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Phishing é a mensagem falsa que imita banco, transportadora, fornecedor ou até o próprio chefe para roubar senha ou dinheiro. Uma conversa de 30 minutos com exemplos reais reduz drasticamente a chance de alguém clicar — tecnologia nenhuma substitui esse cuidado.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Reúna a equipe e mostre exemplos reais de mensagens falsas (sem expor ninguém).</li>
+                      <li>Ensine os sinais: urgência exagerada, remetente estranho, link que não combina com o site oficial, pedido de senha ou código.</li>
+                      <li>Combine a regra de ouro: <strong>na dúvida, não clique</strong> — entre no site ou app oficial digitando o endereço.</li>
+                      <li>Repita a orientação quando entrar gente nova e de tempos em tempos.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="essencial" id="item-pagamentos">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: regra de confirmação para pagamentos e boletos" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Regra de confirmação para pagamentos e boletos</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">O golpe do boleto falso e o do “fornecedor trocou a conta” exploram a pressa: a mensagem parece legítima e o pagamento vai para o golpista. Uma confirmação por outro canal — ligação para o número já conhecido — quebra o golpe inteiro, porque o golpista não controla o telefone verdadeiro.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Defina por escrito: toda mudança de conta, chave Pix ou boleto diferente do padrão precisa de confirmação por ligação.</li>
+                      <li>Use o número que já está no cadastro — nunca o número que veio na própria mensagem suspeita.</li>
+                      <li>Confira nome e CNPJ/CPF do recebedor na tela de confirmação antes de pagar.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-codigos">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: ninguém compartilha códigos de verificação" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Ninguém compartilha códigos de verificação</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">O código que chega por SMS ou no aplicativo é a segunda etapa da sua conta. Golpistas se passam por suporte, banco ou “promoção” e pedem esse código — quem passa, entrega a conta na hora, inclusive o WhatsApp, que depois é usado para pedir dinheiro aos contatos.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Avise toda a equipe: código de verificação <strong>nunca</strong> é pedido por banco, suporte ou empresa séria.</li>
+                      <li>Ative a confirmação em duas etapas também no WhatsApp (PIN de 6 dígitos nas configurações).</li>
+                      <li>Se alguém passar um código por engano, troque a senha e revise as sessões abertas imediatamente.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+            <p class="cat-empty">Nenhum item desta categoria aparece com o filtro atual.</p>
+          </section>
+
+          <!-- ============ CATEGORIA 5 ============ -->
+          <section class="cat" data-cat>
+            <div class="cat-head">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+                Rede, Wi-Fi e site
+              </h2>
+              <span class="cat-count" data-cat-count></span>
+            </div>
+            <p class="cat-desc">A rede é a porta da frente da empresa — e o site, a vitrine. Os dois costumam ficar esquecidos com a configuração do dia da instalação.</p>
+
+            <article class="item" data-item data-prio="essencial" id="item-wifi">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: Wi-Fi com senha forte e senha padrão do roteador trocada" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Wi-Fi protegido e senha padrão do roteador trocada</span>
+                    <span class="prio prio-essencial">Essencial</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Roteador com a senha de fábrica é público: essas senhas estão em listas na internet. Quem entra na sua rede pode espiar o tráfego e atacar os computadores dela por dentro, sem precisar passar pela internet.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Entre nas configurações do roteador e troque a senha de administração padrão.</li>
+                      <li>Use senha forte e diferente no Wi-Fi, com criptografia WPA2 ou WPA3.</li>
+                      <li>Atualize o roteador quando houver atualização disponível do fabricante.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-wifi-visitas">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: rede de visitas separada da rede de trabalho" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Rede de visitas separada da rede de trabalho</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Cliente no Wi-Fi da empresa está, tecnicamente, dentro da sua rede — com acesso potencial a computadores e impressoras. A rede de visitas isola quem é de fora: internet liberada, sistemas da empresa inacessíveis.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Ative a função “rede de convidados/visitas” do roteador, se ele tiver.</li>
+                      <li>Dê a clientes e visitantes somente a senha dessa rede.</li>
+                      <li>Troque a senha da rede de trabalho se ela já foi passada para muita gente.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="recomendado" id="item-site">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: site e loja com HTTPS e atualizações em dia" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Site e loja virtual com HTTPS e atualizações em dia</span>
+                    <span class="prio prio-recomendado">Recomendado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Site desatualizado é invadido por robôs que exploram falhas conhecidas de plataformas e plugins — e o prejuízo vai de página fora do ar a dados de clientes vazados. O cadeado (HTTPS) protege o que o visitante digita, como senhas e dados de pagamento.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Confirme o cadeado no navegador ao abrir seu site; sem ele, fale com a hospedagem.</li>
+                      <li>Atualize a plataforma do site e todos os plugins/temas; remova os que não usa.</li>
+                      <li>Use no site as mesmas regras daqui: senha forte, 2FA e acesso só para quem administra.</li>
+                      <li>Confirme se a hospedagem faz backup do site — e saiba como restaurar.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="item" data-item data-prio="avancado" id="item-revisao">
+              <div class="item-main">
+                <label class="check-label"><input type="checkbox" data-check aria-label="Marcar: revisão periódica de segurança agendada" /></label>
+                <div class="item-body">
+                  <div class="item-title-row">
+                    <span class="item-title">Revisão periódica deste checklist agendada</span>
+                    <span class="prio prio-avancado">Avançado</span>
+                    <span class="done-badge">Feito</span>
+                  </div>
+                  <p class="item-why">Segurança não é um projeto com fim: entra funcionário novo, troca o sistema, surge golpe novo. Quem revisa de tempos em tempos mantém o nível; quem faz uma vez só, volta a ficar exposto sem perceber.</p>
+                  <details class="how">
+                    <summary>Como fazer</summary>
+                    <ol>
+                      <li>Coloque um lembrete recorrente no calendário para refazer este checklist.</li>
+                      <li>Na revisão, confira principalmente: acessos de quem saiu, teste de backup e atualizações.</li>
+                      <li>Anote o que mudou desde a última revisão e ajuste os itens à nova realidade.</li>
+                    </ol>
+                  </details>
+                </div>
+              </div>
+            </article>
+            <p class="cat-empty">Nenhum item desta categoria aparece com o filtro atual.</p>
+          </section>
+
+        </main>
+
+        <!-- ============ PAINEL DE PONTUAÇÃO ============ -->
+        <aside class="panel" aria-label="Sua pontuação e o que falta">
+          <div class="score-top">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg width="112" height="112" viewBox="0 0 112 112">
+                <circle class="ring-bg" cx="56" cy="56" r="48" fill="none" stroke-width="10" />
+                <circle class="ring-fg" id="ring-fg" cx="56" cy="56" r="48" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" />
+              </svg>
+              <div class="ring-center">
+                <span class="pct" id="pct">0%</span>
+                <span class="of" id="of-count">0 de 19 itens</span>
+              </div>
+            </div>
+            <div>
+              <div class="level-name" id="level-name">Não iniciado</div>
+              <p class="level-desc" id="level-desc">Marque o primeiro item para começar. O essencial vem primeiro.</p>
+            </div>
+          </div>
+
+          <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+          <div class="bar-caption"><span id="bar-done">0 concluídos</span><span id="bar-missing">19 faltando</span></div>
+
+          <div class="next-step" id="next-step-box">
+            <span class="tag">Próximo passo recomendado</span>
+            <p id="next-step-text">Comece por <a href="#item-senhas-fortes">Senhas fortes e diferentes em cada conta</a>.</p>
+          </div>
+
+          <h3>O que ainda falta</h3>
+          <div id="missing-area">
+            <ul class="missing-list" id="missing-list"></ul>
+          </div>
+
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btn-download">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
+              Baixar meu resumo (.txt)
+            </button>
+            <button type="button" class="btn" id="btn-copy">Copiar resumo</button>
+            <button type="button" class="btn" id="btn-reset">Limpar marcações</button>
+            <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        <p><strong>Nexus Cybersecurity</strong> · Checklist de segurança digital elaborado por <strong>Pedro Leal</strong>. Use na sua empresa e compartilhe com quem precisa — segurança básica bem feita evita a maioria dos problemas.</p>
+        <p>Este checklist é um guia prático de boas práticas e não substitui uma análise completa do seu ambiente.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var items = Array.prototype.slice.call(document.querySelectorAll("[data-item]"));
+        var total = items.length;
+        var CIRC = 301.6;
+
+        var pctEl = document.getElementById("pct");
+        var ofEl = document.getElementById("of-count");
+        var levelName = document.getElementById("level-name");
+        var levelDesc = document.getElementById("level-desc");
+        var ringFg = document.getElementById("ring-fg");
+        var barFill = document.getElementById("bar-fill");
+        var barDone = document.getElementById("bar-done");
+        var barMissing = document.getElementById("bar-missing");
+        var missingArea = document.getElementById("missing-area");
+        var missingList = document.getElementById("missing-list");
+        var nextBox = document.getElementById("next-step-box");
+        var nextText = document.getElementById("next-step-text");
+        var feedback = document.getElementById("copy-feedback");
+
+        var prioRank = { essencial: 0, recomendado: 1, avancado: 2 };
+        var prioLabel = { essencial: "Essencial", recomendado: "Recomendado", avancado: "Avançado" };
+
+        var levels = [
+          { min: 100, name: "Proteção completa neste roteiro", desc: "Você marcou todos os itens. Mantenha a revisão periódica para não perder o nível." },
+          { min: 75, name: "Bom nível de proteção", desc: "A base está sólida. Feche os itens que restam para completar o roteiro." },
+          { min: 50, name: "Em evolução", desc: "Metade do caminho andado. Priorize os itens essenciais que ainda faltam." },
+          { min: 25, name: "Proteção básica incompleta", desc: "Você já começou, mas ainda há pontos essenciais abertos. Siga a lista ao lado." },
+          { min: 1, name: "Primeiros passos", desc: "Bom começo. Continue pelos itens essenciais — são os que mais protegem." },
+          { min: 0, name: "Não iniciado", desc: "Marque o primeiro item para começar. O essencial vem primeiro." }
+        ];
+
+        function itemTitle(item) {
+          return item.querySelector(".item-title").textContent.trim();
+        }
+        function isDone(item) {
+          return item.querySelector("[data-check]").checked;
+        }
+
+        function update() {
+          var doneItems = items.filter(isDone);
+          var missingItems = items.filter(function (i) { return !isDone(i); });
+          var done = doneItems.length;
+          var pct = total ? Math.round((done / total) * 100) : 0;
+
+          pctEl.textContent = pct + "%";
+          ofEl.textContent = done + " de " + total + " itens";
+          ringFg.style.strokeDashoffset = String(CIRC - (CIRC * pct) / 100);
+          barFill.style.width = pct + "%";
+          barDone.textContent = done + (done === 1 ? " concluído" : " concluídos");
+          barMissing.textContent = missingItems.length + " faltando";
+
+          var level = levels.find(function (l) { return pct >= l.min; });
+          levelName.textContent = level.name;
+          levelDesc.textContent = level.desc;
+
+          // Contadores por categoria
+          document.querySelectorAll("[data-cat]").forEach(function (cat) {
+            var catItems = cat.querySelectorAll("[data-item]");
+            var catDone = Array.prototype.filter.call(catItems, isDone).length;
+            var counter = cat.querySelector("[data-cat-count]");
+            if (counter) counter.textContent = catDone + "/" + catItems.length + " feitos";
+          });
+
+          // Próximo passo: primeiro essencial faltando; senão, primeiro faltando
+          var sortedMissing = missingItems.slice().sort(function (a, b) {
+            return prioRank[a.getAttribute("data-prio")] - prioRank[b.getAttribute("data-prio")];
+          });
+          if (sortedMissing.length === 0) {
+            nextBox.style.display = "none";
+          } else {
+            nextBox.style.display = "";
+            var next = sortedMissing[0];
+            nextText.innerHTML = "";
+            var link = document.createElement("a");
+            link.href = "#" + next.id;
+            link.textContent = itemTitle(next);
+            nextText.appendChild(document.createTextNode(
+              next.getAttribute("data-prio") === "essencial"
+                ? "Resolva o item essencial: "
+                : "Continue por: "
+            ));
+            nextText.appendChild(link);
+            nextText.appendChild(document.createTextNode(" (" + prioLabel[next.getAttribute("data-prio")] + ")."));
+          }
+
+          // Lista do que falta
+          missingList.innerHTML = "";
+          if (missingItems.length === 0) {
+            missingArea.innerHTML = '<div class="all-done">Tudo marcado. Nada falta neste roteiro — parabéns pelo cuidado. Baixe o resumo para guardar o resultado.</div>';
+          } else {
+            if (!missingArea.contains(missingList)) {
+              missingArea.innerHTML = "";
+              missingArea.appendChild(missingList);
+            }
+            sortedMissing.forEach(function (item) {
+              var li = document.createElement("li");
+              var a = document.createElement("a");
+              a.href = "#" + item.id;
+              var dot = document.createElement("span");
+              dot.className = "dot dot-" + item.getAttribute("data-prio");
+              dot.setAttribute("aria-hidden", "true");
+              a.appendChild(dot);
+              a.appendChild(document.createTextNode(itemTitle(item)));
+              li.appendChild(a);
+              missingList.appendChild(li);
+            });
+          }
+
+          applyFilter(currentFilter);
+        }
+
+        // ---------- Filtros ----------
+        var currentFilter = "all";
+        var filterButtons = document.querySelectorAll("[data-filter]");
+        function applyFilter(filter) {
+          currentFilter = filter;
+          filterButtons.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false");
+          });
+          items.forEach(function (item) {
+            var hide = false;
+            if (filter === "missing" && isDone(item)) hide = true;
+            if (filter === "done" && !isDone(item)) hide = true;
+            item.classList.toggle("hidden-by-filter", hide);
+          });
+          document.querySelectorAll("[data-cat]").forEach(function (cat) {
+            var visible = cat.querySelectorAll("[data-item]:not(.hidden-by-filter)").length;
+            cat.classList.toggle("all-hidden", visible === 0);
+          });
+        }
+        filterButtons.forEach(function (b) {
+          b.addEventListener("click", function () { applyFilter(b.getAttribute("data-filter")); });
+        });
+
+        // ---------- Eventos ----------
+        items.forEach(function (item) {
+          var box = item.querySelector("[data-check]");
+          box.addEventListener("change", function () {
+            item.classList.toggle("done", box.checked);
+            feedback.textContent = "";
+            update();
+          });
+        });
+
+        document.getElementById("btn-reset").addEventListener("click", function () {
+          items.forEach(function (item) {
+            item.querySelector("[data-check]").checked = false;
+            item.classList.remove("done");
+          });
+          feedback.textContent = "";
+          update();
+        });
+
+        function buildSummary() {
+          var doneItems = items.filter(isDone);
+          var missingItems = items.filter(function (i) { return !isDone(i); });
+          var pct = total ? Math.round((doneItems.length / total) * 100) : 0;
+          var lines = [];
+          lines.push("CHECKLIST DE SEGURANÇA DIGITAL — NEXUS CYBERSECURITY");
+          lines.push("Elaborado por Pedro Leal");
+          lines.push("");
+          lines.push("Pontuação: " + pct + "% (" + doneItems.length + " de " + total + " itens concluídos)");
+          lines.push("");
+          lines.push("CONCLUÍDOS:");
+          if (doneItems.length === 0) lines.push("- (nenhum item marcado)");
+          doneItems.forEach(function (i) { lines.push("- [x] " + itemTitle(i)); });
+          lines.push("");
+          lines.push("AINDA FALTA:");
+          if (missingItems.length === 0) lines.push("- Nada. Todos os itens do roteiro foram marcados.");
+          missingItems
+            .slice()
+            .sort(function (a, b) { return prioRank[a.getAttribute("data-prio")] - prioRank[b.getAttribute("data-prio")]; })
+            .forEach(function (i) { lines.push("- [ ] " + itemTitle(i) + " (" + prioLabel[i.getAttribute("data-prio")] + ")"); });
+          lines.push("");
+          lines.push("Guia prático de boas práticas — não substitui uma análise completa do ambiente.");
+          return lines.join("\n");
+        }
+
+        document.getElementById("btn-download").addEventListener("click", function () {
+          var blob = new Blob([buildSummary()], { type: "text/plain;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "meu-checklist-de-seguranca.txt";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+          feedback.textContent = "Resumo baixado.";
+        });
+
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          var text = buildSummary();
+          function ok() { feedback.textContent = "Resumo copiado. É só colar onde quiser."; }
+          function fail() { feedback.textContent = "Não consegui copiar automaticamente — use o botão de baixar o resumo."; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(ok, fail);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy") ? ok() : fail(); } catch (e) { fail(); }
+            document.body.removeChild(ta);
+          }
+        });
+
+        update();
+      })();
+    </script>
+  </body>
+</html>
